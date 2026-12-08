@@ -19,6 +19,16 @@ class ScriptsPageManager {
         this.setupSort();
         this.setupSearch();
 
+        // Hide categories that have no scripts
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            const c = btn.dataset.category;
+            if (c !== 'all' && !this.scripts.some(s => s.category === c)) btn.remove();
+        });
+
+        // ?id=3 opens that script right away (links from the home page)
+        const idParam = Number(new URLSearchParams(window.location.search).get('id'));
+        if (idParam) setTimeout(() => this.viewScript(idParam), 300);
+
         // Check URL for category parameter
         const urlParams = new URLSearchParams(window.location.search);
         const categoryParam = urlParams.get('category');
@@ -178,31 +188,44 @@ class ScriptsPageManager {
 
         card.innerHTML = `
             <div class="card-glow"></div>
-            <div class="card-header">
-                <div class="card-icon">${script.icon}</div>
+            <div class="card-cover">
+                ${script.thumb ? `<img src="${script.thumb}" alt="${script.game}" loading="lazy" onerror="this.remove()">` : ''}
+                <span class="cover-fallback">${script.icon}</span>
                 <span class="card-badge">${script.category}</span>
+                <span class="card-live">Working</span>
             </div>
-            <h3 class="card-title">${script.title}</h3>
+            <div class="card-head">
+                ${script.iconImg ? `<img class="card-gicon" src="${script.iconImg}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'card-gicon',textContent:'${script.icon}'}))">` : `<span class="card-gicon">${script.icon}</span>`}
+                <div>
+                    <h3 class="card-title">${script.title}</h3>
+                    <span class="card-game">${script.game}</span>
+                </div>
+            </div>
             <p class="card-description">${script.description}</p>
             <div class="card-stats">
-                <div class="stat">
-                    <span class="stat-icon">⭐</span>
-                    <span class="stat-value">${script.rating}</span>
-                </div>
-                <div class="stat">
-                    <span class="stat-icon">📥</span>
-                    <span class="stat-value">${script.downloads}</span>
-                </div>
+                <div class="stat"><span class="stat-icon">⭐</span><span class="stat-value">${script.rating}</span></div>
+                <div class="stat"><span class="stat-icon">📥</span><span class="stat-value">${script.downloads}</span></div>
             </div>
-            <button class="card-button" data-script-id="${script.id}">View Script</button>
+            <div class="card-actions">
+                <button class="card-button" data-script-id="${script.id}">View Script</button>
+                <button class="card-copy" title="Copy loadstring">Copy</button>
+            </div>
         `;
 
-        // Add click handler
-        const button = card.querySelector('.card-button');
-        button.addEventListener('click', (e) => {
+        card.querySelector('.card-button').addEventListener('click', (e) => {
             e.stopPropagation();
             this.viewScript(script.id);
         });
+        card.querySelector('.card-copy').addEventListener('click', (e) => {
+            e.stopPropagation();
+            const b = e.currentTarget;
+            navigator.clipboard.writeText(script.code).then(() => {
+                b.textContent = '✓ Copied';
+                b.classList.add('done');
+                setTimeout(() => { b.textContent = 'Copy'; b.classList.remove('done'); }, 1600);
+            });
+        });
+        card.addEventListener('click', () => this.viewScript(script.id));
 
         return card;
     }
@@ -222,6 +245,7 @@ class ScriptsPageManager {
             <div class="modal-overlay"></div>
             <div class="modal-content">
                 <button class="modal-close">✕</button>
+                ${script.thumb ? `<img class="modal-cover" src="${script.thumb}" alt="${script.game}" onerror="this.remove()">` : ''}
                 <div class="modal-header">
                     <div class="modal-icon">${script.icon}</div>
                     <div>

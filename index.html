@@ -13,6 +13,7 @@
 
     <title>Anubis Scripts</title>
     <link rel="stylesheet" href="css/airflow-style.css">
+    <link rel="stylesheet" href="css/upgrade.css">
 </head>
 <body>
     <!-- Header -->
@@ -64,6 +65,8 @@
                 <img src="assets/logo.png" alt="Anubis Logo" class="brand-logo" onerror="this.style.display='none'">
             </div>
             <div class="hero-content">
+                <div class="hero-pill"><i></i>All scripts working after the latest game updates</div>
+                <h1 class="hero-title">Anubis<span>Scripts</span></h1>
                 <p class="hero-description">Created by <span class="developer-tag">Anubis Team</span></p>
                 <p class="hero-subtitle">Premium Roblox script hub with tested and reliable scripts. Get access to powerful automation tools for your favorite games.</p>
                 <div class="action-buttons">
@@ -86,6 +89,20 @@
                         Join Discord
                     </a>
                 </div>
+                <div class="hero-stats">
+                    <div><b id="st-scripts">0</b><small>Scripts</small></div>
+                    <div><b id="st-downloads">0</b><small>Downloads</small></div>
+                    <div><b id="st-rating">0</b><small>Avg rating</small></div>
+                </div>
+            </div>
+
+            <!-- Featured scripts -->
+            <div class="featured">
+                <div class="featured-head">
+                    <div><h2>Popular Scripts</h2><p>Real games, one click to copy.</p></div>
+                    <a href="scripts.html">View all scripts →</a>
+                </div>
+                <div class="featured-grid" id="featured-grid"></div>
             </div>
 
             <!-- Features -->
@@ -257,6 +274,8 @@
         </div>
     </footer>
 
+    <script src="js/scripts-data.js"></script>
+    <script src="js/upgrade.js"></script>
     <script>
         // FAQ Toggle
         document.querySelectorAll('.faq-item').forEach(item => {
