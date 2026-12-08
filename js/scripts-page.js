@@ -111,22 +111,14 @@ class ScriptsPageManager {
     sortScripts(sortBy) {
         this.currentSort = sortBy;
 
-        switch(sortBy) {
-            case 'popular':
-            case 'downloads':
-                this.filteredScripts.sort((a, b) => {
-                    const aDownloads = parseInt(a.downloads.replace('K', '000'));
-                    const bDownloads = parseInt(b.downloads.replace('K', '000'));
-                    return bDownloads - aDownloads;
-                });
-                break;
-            case 'rating':
-                this.filteredScripts.sort((a, b) => b.rating - a.rating);
-                break;
-            case 'newest':
-                this.filteredScripts.sort((a, b) => b.id - a.id);
-                break;
-        }
+        // working scripts always first, outdated ones at the end
+        const by = {
+            popular: s => parseFloat(s.downloads) || 0,
+            downloads: s => parseFloat(s.downloads) || 0,
+            rating: s => s.rating || 0,
+            newest: s => s.id
+        }[sortBy] || (s => s.id);
+        this.filteredScripts.sort((a, b) => (!!a.outdated - !!b.outdated) || by(b) - by(a) || b.id - a.id);
 
         this.render();
     }
@@ -183,7 +175,7 @@ class ScriptsPageManager {
 
     createScriptCard(script, index) {
         const card = document.createElement('div');
-        card.className = 'script-card';
+        card.className = 'script-card' + (script.outdated ? ' is-outdated' : '');
         card.style.animationDelay = `${index * 0.05}s`;
 
         card.innerHTML = `
@@ -192,7 +184,7 @@ class ScriptsPageManager {
                 ${script.thumb ? `<img src="${script.thumb}" alt="${script.game}" loading="lazy" onerror="this.remove()">` : ''}
                 <span class="cover-fallback">${script.icon}</span>
                 <span class="card-badge">${script.category}</span>
-                <span class="card-live">Working</span>
+                ${script.outdated ? '<span class="card-live outdated">Outdated</span>' : '<span class="card-live">Working</span>'}
             </div>
             <div class="card-head">
                 ${script.iconImg ? `<img class="card-gicon" src="${script.iconImg}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'card-gicon',textContent:'${script.icon}'}))">` : `<span class="card-gicon">${script.icon}</span>`}
@@ -202,10 +194,7 @@ class ScriptsPageManager {
                 </div>
             </div>
             <p class="card-description">${script.description}</p>
-            <div class="card-stats">
-                <div class="stat"><span class="stat-icon">⭐</span><span class="stat-value">${script.rating}</span></div>
-                <div class="stat"><span class="stat-icon">📥</span><span class="stat-value">${script.downloads}</span></div>
-            </div>
+            <div class="card-stats">${this.statsHtml(script)}</div>
             <div class="card-actions">
                 <button class="card-button" data-script-id="${script.id}">View Script</button>
                 <button class="card-copy" title="Copy loadstring">Copy</button>
@@ -228,6 +217,15 @@ class ScriptsPageManager {
         card.addEventListener('click', () => this.viewScript(script.id));
 
         return card;
+    }
+
+    statsHtml(script) {
+        if (script.isNew) return `
+                <div class="stat"><span class="stat-icon">🆕</span><span class="stat-value">New</span></div>
+                <div class="stat"><span class="stat-icon">🔑</span><span class="stat-value">Free key</span></div>`;
+        return `
+                <div class="stat"><span class="stat-icon">⭐</span><span class="stat-value">${script.rating}</span></div>
+                <div class="stat"><span class="stat-icon">📥</span><span class="stat-value">${script.downloads}</span></div>`;
     }
 
     viewScript(scriptId) {
@@ -254,7 +252,12 @@ class ScriptsPageManager {
                     </div>
                 </div>
                 <p class="modal-description">${script.description}</p>
+                ${script.outdated ? '<p class="modal-note">⚠️ This script is outdated and may not work after recent game updates.</p>' : ''}
+                ${script.isNew ? '<p class="modal-note">🔑 Free key: run the script, press <b>Get key</b>, finish one short link, paste the key and press <b>Redeem</b>. A key lasts 12 hours.</p>' : ''}
                 <div class="modal-stats">
+                    ${script.isNew ? `
+                    <div class="modal-stat"><span class="stat-icon">🆕</span><span>New</span></div>
+                    <div class="modal-stat"><span class="stat-icon">📱</span><span>Mobile friendly</span></div>` : `
                     <div class="modal-stat">
                         <span class="stat-icon">⭐</span>
                         <span>${script.rating} Rating</span>
@@ -262,7 +265,7 @@ class ScriptsPageManager {
                     <div class="modal-stat">
                         <span class="stat-icon">📥</span>
                         <span>${script.downloads} Downloads</span>
-                    </div>
+                    </div>`}
                 </div>
                 <div class="code-container">
                     <div class="code-header">

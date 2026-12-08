@@ -97,3 +97,11 @@
     .scripts-grid { grid-template-columns: 1fr !important; }
 }
 @media (prefers-reduced-motion: reduce) { .hero-title, .hero-pill i { animation: none; } .reveal { opacity: 1; transform: none; } }
+
+/* ---------- outdated scripts and notes ---------- */
+.card-live.outdated { color: #fca5a5; }
+.card-live.outdated::before { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
+.script-card.is-outdated .card-cover img, .feat-card.is-outdated img { filter: grayscale(.7) brightness(.75); }
+.script-card.is-outdated { opacity: .8; }
+.feat-card.is-outdated .feat-rank { color: #fca5a5; }
+.modal-note { margin: .2rem 0 1rem; padding: .7rem .9rem; border-radius: 10px; background: rgba(99, 102, 241, .1); border: 1px solid rgba(99, 102, 241, .3); font-size: .9rem; line-height: 1.5; }

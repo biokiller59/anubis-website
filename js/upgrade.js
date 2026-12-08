@@ -4,7 +4,7 @@
 (() => {
     const scripts = window.scriptsData || [];
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const num = d => parseFloat(d) * (/K/i.test(d) ? 1e3 : /M/i.test(d) ? 1e6 : 1);
+    const num = d => (parseFloat(d) || 0) * (/K/i.test(d) ? 1e3 : /M/i.test(d) ? 1e6 : 1);
 
     // --- moving constellation of indigo dots behind the page; follows the mouse a little ---
     const c = document.createElement('canvas');
@@ -38,15 +38,15 @@
     };
     frame();
 
-    // --- featured scripts on the home page (top by downloads) ---
+    // --- featured scripts on the home page: working (new) first, then outdated by downloads ---
     const fg = document.getElementById('featured-grid');
     if (fg) {
-        const top = [...scripts].sort((a, b) => num(b.downloads) - num(a.downloads)).slice(0, 5);
+        const top = [...scripts].sort((a, b) => (!!a.outdated - !!b.outdated) || num(b.downloads) - num(a.downloads) || b.id - a.id).slice(0, 5);
         fg.innerHTML = top.map((s, i) => `
-            <a class="feat-card reveal" style="transition-delay:${i * .07}s" href="scripts.html?id=${s.id}">
+            <a class="feat-card reveal${s.outdated ? ' is-outdated' : ''}" style="transition-delay:${i * .07}s" href="scripts.html?id=${s.id}">
                 ${s.thumb ? `<img src="${s.thumb}" alt="${s.game}" loading="lazy" onerror="this.remove()">` : ''}
-                <span class="feat-rank">${i ? '#' + (i + 1) : '🔥 Most popular'}</span>
-                <div class="feat-info"><h3>${s.title}</h3><span><span>⭐ ${s.rating}</span><span>📥 ${s.downloads}</span><span>${s.category}</span></span></div>
+                <span class="feat-rank">${s.outdated ? 'Outdated' : i ? '🆕 New' : '🔥 New & working'}</span>
+                <div class="feat-info"><h3>${s.title}</h3><span>${s.isNew ? '<span>🔑 Free key</span><span>📱 Mobile</span>' : `<span>⭐ ${s.rating}</span><span>📥 ${s.downloads}</span>`}<span>${s.category}</span></span></div>
             </a>`).join('');
     }
 
@@ -54,7 +54,8 @@
     const set = (id, v) => { const el = document.getElementById(id); if (el) el.dataset.count = v; };
     set('st-scripts', scripts.length);
     set('st-downloads', scripts.reduce((t, s) => t + num(s.downloads), 0));
-    set('st-rating', Math.round(scripts.reduce((t, s) => t + s.rating, 0) / (scripts.length || 1) * 10));
+    const rated = scripts.filter(s => s.rating);
+    set('st-rating', Math.round(rated.reduce((t, s) => t + s.rating, 0) / (rated.length || 1) * 10));
     const fmt = (v, el) => el.id === 'st-rating' ? (v / 10).toFixed(1) : v >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : v >= 1e3 ? Math.round(v / 1e3) + 'K' : v;
     document.querySelectorAll('[data-count]').forEach(el => {
         const to = +el.dataset.count, t0 = performance.now();
