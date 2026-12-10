@@ -203,7 +203,7 @@ class ScriptsPageManager {
 
         card.querySelector('.card-button').addEventListener('click', (e) => {
             e.stopPropagation();
-            this.viewScript(script.id);
+            this.viewScript(script.id, card);
         });
         card.querySelector('.card-copy').addEventListener('click', (e) => {
             e.stopPropagation();
@@ -214,7 +214,7 @@ class ScriptsPageManager {
                 setTimeout(() => { b.textContent = 'Copy'; b.classList.remove('done'); }, 1600);
             });
         });
-        card.addEventListener('click', () => this.viewScript(script.id));
+        card.addEventListener('click', () => this.viewScript(script.id, card));
 
         return card;
     }
@@ -228,95 +228,114 @@ class ScriptsPageManager {
                 <div class="stat"><span class="stat-icon">📥</span><span class="stat-value">${script.downloads}</span></div>`;
     }
 
-    viewScript(scriptId) {
+    viewScript(scriptId, fromEl) {
         const script = this.scripts.find(s => s.id === scriptId);
         if (!script) return;
 
-        this.showScriptModal(script);
+        this.showScriptModal(script, fromEl);
     }
 
-    showScriptModal(script) {
-        // Create modal
+    // "Auto a, auto b and c. Mobile friendly." -> ["Auto a", "auto b", "c"]
+    featureList(script) {
+        if (!script.isNew) return [];
+        return script.description
+            .replace(/\.?\s*Mobile friendly\.?\s*$/i, '')
+            .replace(/\.$/, '')
+            .split(/,\s*/)
+            .map(s => s.trim())
+            .filter(Boolean);
+    }
+
+    showScriptModal(script, fromEl) {
+        const esc = t => this.escapeHtml(t);
+        const features = this.featureList(script);
+        const icon = script.iconImg
+            ? `<img class="sm-gicon" src="${script.iconImg}" alt="" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'sm-gicon',textContent:'${script.icon}'}))">`
+            : `<div class="sm-gicon">${script.icon}</div>`;
+
         const modal = document.createElement('div');
         modal.className = 'script-modal';
+        modal.setAttribute('role', 'dialog');
+        modal.setAttribute('aria-modal', 'true');
+        modal.setAttribute('aria-label', script.title);
         modal.innerHTML = `
             <div class="modal-overlay"></div>
-            <div class="modal-content">
-                <button class="modal-close">✕</button>
-                ${script.thumb ? `<img class="modal-cover" src="${script.thumb}" alt="${script.game}" onerror="this.remove()">` : ''}
-                <div class="modal-header">
-                    <div class="modal-icon">${script.icon}</div>
-                    <div>
-                        <h2 class="modal-title">${script.title}</h2>
-                        <span class="modal-badge">${script.category}</span>
+            <div class="sm-panel">
+                <div class="sm-hero">
+                    <span class="sm-fallback">${script.icon}</span>
+                    ${script.thumb ? `<img class="sm-cover" src="${script.thumb}" alt="${esc(script.game)}" onerror="this.remove()">` : ''}
+                    <button class="sm-close" aria-label="Close">✕</button>
+                    <div class="sm-head">
+                        ${icon}
+                        <div>
+                            <h2 class="sm-title">${esc(script.title)}</h2>
+                            <div class="sm-tags">
+                                <span class="sm-tag cat">${esc(script.category)}</span>
+                                ${script.outdated ? '<span class="sm-tag live off">Outdated</span>' : '<span class="sm-tag live">Working</span>'}
+                                ${script.isNew ? '<span class="sm-tag">🔑 Free key</span><span class="sm-tag">📱 Mobile</span>'
+                                    : `<span class="sm-tag">⭐ ${script.rating}</span><span class="sm-tag">📥 ${script.downloads}</span>`}
+                            </div>
+                        </div>
                     </div>
                 </div>
-                <p class="modal-description">${script.description}</p>
-                ${script.outdated ? '<p class="modal-note">⚠️ This script is outdated and may not work after recent game updates.</p>' : ''}
-                ${script.isNew ? '<p class="modal-note">🔑 Free key: run the script, press <b>Get key</b>, finish one short link, paste the key and press <b>Redeem</b>. A key lasts 12 hours.</p>' : ''}
-                <div class="modal-stats">
-                    ${script.isNew ? `
-                    <div class="modal-stat"><span class="stat-icon">🆕</span><span>New</span></div>
-                    <div class="modal-stat"><span class="stat-icon">📱</span><span>Mobile friendly</span></div>` : `
-                    <div class="modal-stat">
-                        <span class="stat-icon">⭐</span>
-                        <span>${script.rating} Rating</span>
-                    </div>
-                    <div class="modal-stat">
-                        <span class="stat-icon">📥</span>
-                        <span>${script.downloads} Downloads</span>
-                    </div>`}
-                </div>
-                <div class="code-container">
-                    <div class="code-header">
-                        <span>Script Code</span>
-                        <button class="copy-button">Copy Code</button>
-                    </div>
-                    <pre class="code-block"><code>${this.escapeHtml(script.code)}</code></pre>
+                <div class="sm-body">
+                    ${features.length
+                        ? `<div><div class="sm-label">Features</div><div class="sm-features">${features.map(f => `<span class="sm-feature">${esc(f)}</span>`).join('')}</div></div>`
+                        : `<p class="sm-desc">${esc(script.description)}</p>`}
+                    ${script.outdated ? '<p class="sm-warn">⚠️ This script is outdated and may not work after recent game updates.</p>' : ''}
+                    ${script.isNew ? `<div><div class="sm-label">How to get the key</div><div class="sm-steps">
+                        <div class="sm-step"><i>1</i>Copy the code and <b>run it</b> in your executor</div>
+                        <div class="sm-step"><i>2</i>Press <b>Get key</b> in the window</div>
+                        <div class="sm-step"><i>3</i>Finish <b>one short link</b></div>
+                        <div class="sm-step"><i>4</i>Paste the key, press <b>Redeem</b>. Lasts 12 hours</div>
+                    </div></div>` : ''}
+                    <div><div class="sm-label">Script</div><div class="sm-code">
+                        <pre><code>${esc(script.code)}</code></pre>
+                        <button class="sm-copy">📋 Copy</button>
+                    </div></div>
                 </div>
             </div>
         `;
 
         document.body.appendChild(modal);
 
-        // Animate in
-        setTimeout(() => {
-            modal.style.opacity = '1';
-        }, 10);
+        // окно растёт из той карточки, по которой нажали (offset* не зависят от transform)
+        if (fromEl) {
+            const r = fromEl.getBoundingClientRect();
+            const panel = modal.querySelector('.sm-panel');
+            const cx = Math.min(Math.max(r.left + r.width / 2, 0), window.innerWidth);
+            const cy = Math.min(Math.max(r.top + r.height / 2, 0), window.innerHeight);
+            modal.style.setProperty('--ox', `${cx - panel.offsetLeft}px`);
+            modal.style.setProperty('--oy', `${cy - panel.offsetTop}px`);
+        }
+        document.body.classList.add('modal-open');
+        void modal.offsetHeight; // зафиксировать начальное состояние, чтобы анимация сработала
+        modal.classList.add('is-open');
 
-        // Close handlers
-        const closeBtn = modal.querySelector('.modal-close');
-        const overlay = modal.querySelector('.modal-overlay');
-
-        closeBtn.addEventListener('click', () => this.closeModal(modal));
-        overlay.addEventListener('click', () => this.closeModal(modal));
-
-        // ESC key to close
-        const escHandler = (e) => {
-            if (e.key === 'Escape') {
-                this.closeModal(modal);
-                document.removeEventListener('keydown', escHandler);
-            }
-        };
+        const close = () => this.closeModal(modal, escHandler);
+        const escHandler = (e) => { if (e.key === 'Escape') close(); };
         document.addEventListener('keydown', escHandler);
+        modal.querySelector('.sm-close').addEventListener('click', close);
+        modal.querySelector('.modal-overlay').addEventListener('click', close);
+        modal.querySelector('.sm-close').focus({ preventScroll: true });
 
-        // Copy button handler
-        const copyBtn = modal.querySelector('.copy-button');
+        const copyBtn = modal.querySelector('.sm-copy');
         copyBtn.addEventListener('click', () => {
             navigator.clipboard.writeText(script.code).then(() => {
-                copyBtn.textContent = '✓ Copied!';
-                copyBtn.style.background = '#32ff78';
-                setTimeout(() => {
-                    copyBtn.textContent = 'Copy Code';
-                    copyBtn.style.background = '';
-                }, 2000);
+                copyBtn.textContent = '✓ Copied';
+                copyBtn.classList.add('done');
+                setTimeout(() => { copyBtn.textContent = '📋 Copy'; copyBtn.classList.remove('done'); }, 1800);
             });
         });
     }
 
-    closeModal(modal) {
-        modal.style.opacity = '0';
-        setTimeout(() => modal.remove(), 300);
+    closeModal(modal, escHandler) {
+        if (modal.classList.contains('is-closing')) return;
+        document.removeEventListener('keydown', escHandler);
+        modal.classList.add('is-closing');
+        modal.classList.remove('is-open');
+        document.body.classList.remove('modal-open');
+        setTimeout(() => modal.remove(), 320);
     }
 
     escapeHtml(text) {
