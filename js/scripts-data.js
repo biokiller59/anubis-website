@@ -7,6 +7,32 @@
 
 const anubisScripts = [
     {
+        id: 5,
+        title: "Trade Strength Simulator",
+        description: "Auto bosses with safe back-off, auto orbs, auto train, sacrifice + ascension combo, auto stage, auto battles, boosts, King of the Hill, chat quiz answers with reward filter, rare drop alerts to Discord webhook. Mobile friendly.",
+        category: "Economy",
+        icon: "💪",
+        isNew: true,
+        game: "Trade Strength Simulator",
+        universeId: 4072828011,
+        thumb: "https://tr.rbxcdn.com/180DAY-1ad2839e162db2a48e1da124818f478c/768/432/Image/Webp/noFilter",
+        iconImg: "https://tr.rbxcdn.com/180DAY-2ba67f5cbac71e376dca975f05bd8df4/150/150/Image/Webp/noFilter",
+        code: `loadstring(game:HttpGet("https://pasteblox.com/raw/jzbh7wurva"))()`
+    },
+    {
+        id: 11,
+        title: "Anime Pixel Legends",
+        description: "Auto summon, auto best team, auto grade up, auto XP scrolls, auto gear and pets, auto battle with max speed, auto World Boss, daily gifts, quests, achievements, codes and loot bags, rare pull alerts. Mobile friendly.",
+        category: "Economy",
+        icon: "⚔️",
+        isNew: true,
+        game: "Anime Pixel Legends",
+        universeId: 10774764208,
+        thumb: "https://tr.rbxcdn.com/180DAY-b12272c1ef4bd94ead23568fdfb26722/768/432/Image/Webp/noFilter",
+        iconImg: "https://tr.rbxcdn.com/180DAY-15105051c95cacac7c0221159df255e3/150/150/Image/Webp/noFilter",
+        code: `loadstring(game:HttpGet("https://pasteblox.com/raw/5qcv7ujqyy"))()`
+    },
+    {
         id: 8,
         title: "Throw An Egg Into Space",
         description: "Auto throw with perfect timing, lucky throws, auto train, auto hatch, auto sell and favorite, auto rewards, pop-up closer and trade decline. Mobile friendly.",
@@ -104,21 +130,6 @@ const anubisScripts = [
         iconImg: "https://tr.rbxcdn.com/180DAY-7e01e01526c34567e81e66cbb596fd77/150/150/Image/Webp/noFilter",
         outdated: true,
         code: `loadstring(game:HttpGet('https://raw.githubusercontent.com/biokiller59/Blueburdj/refs/heads/main/bluebirdjunky.lua'))()`
-    },
-    {
-        id: 5,
-        title: "Trade Strength Simulator",
-        description: "Auto-training, auto-collect rewards, and teleportation features for fast progression.",
-        category: "Economy",
-        icon: "💪",
-        rating: 4.7,
-        downloads: "290K",
-        game: "Trade Strength Simulator",
-        universeId: 4072828011,
-        thumb: "https://tr.rbxcdn.com/180DAY-1ad2839e162db2a48e1da124818f478c/768/432/Image/Webp/noFilter",
-        iconImg: "https://tr.rbxcdn.com/180DAY-2ba67f5cbac71e376dca975f05bd8df4/150/150/Image/Webp/noFilter",
-        outdated: true,
-        code: `loadstring(game:HttpGet("https://raw.githubusercontent.com/biokiller59/tts/refs/heads/main/tts.lua"))()`
     },
     {
         id: 6,
